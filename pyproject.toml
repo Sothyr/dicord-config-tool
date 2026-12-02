@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "discord-config-tool"
+version = "1.0.0"
+description = "Discord-Server als Code: Rollen, Kanaele und Rechte aus einer YAML-Datei"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pyyaml>=6"]
+
+[project.scripts]
+discord-config = "discord_config.cli:main"
+
+[tool.setuptools]
+packages = ["discord_config"]

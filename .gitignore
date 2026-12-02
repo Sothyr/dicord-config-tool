@@ -1,0 +1,8 @@
+.env
+inventory.json
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+dist/

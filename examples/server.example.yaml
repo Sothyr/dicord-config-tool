@@ -1,0 +1,65 @@
+# Beispiel: Vereinsserver mit Info-Bereich, offenem Bereich und Mitgliederbereich.
+# Pruefen:   python -m discord_config plan
+# Ausfuehren: python -m discord_config apply --execute
+
+# Grundrechte fuer alle (@everyone). Weglassen = nicht anfassen.
+everyone_permissions: [VIEW_CHANNEL, SEND_MESSAGES, READ_MESSAGE_HISTORY, ADD_REACTIONS,
+  EMBED_LINKS, ATTACH_FILES, CONNECT, SPEAK, USE_VAD, STREAM, CHANGE_NICKNAME]
+
+# Rollen von oben nach unten. Die Reihenfolge wird so gesetzt.
+roles:
+  - name: Vorstand
+    color: "#c0392b"
+    hoist: true          # eigene Gruppe in der Mitgliederliste
+    mentionable: true
+    permissions: [ADMINISTRATOR]
+  - name: Mitglied
+    color: "#2e86c1"
+    hoist: true
+    permissions: []      # Rechte kommen ueber die Kanal-Overwrites
+  - name: Spielgruppe
+    from: ["123456789012345678", Fantasyheld]   # bestehende Rolle per ID oder Name uebernehmen
+    color: "#1f8b4c"
+
+# Diese Rollen werden geloescht. IDs stehen in inventory.json.
+delete_roles: []
+
+# Kategorien und Kanaele in Anzeige-Reihenfolge.
+# overwrites einer Kategorie gelten fuer alle Kanaele darin, ausser ein Kanal hat eigene.
+categories:
+  - name: INFO
+    overwrites:
+      "@everyone": {allow: [VIEW_CHANNEL, READ_MESSAGE_HISTORY], deny: [SEND_MESSAGES]}
+    channels:
+      - {name: regeln, topic: Hausregeln}
+      - {name: ankündigungen, topic: Neuigkeiten, from: [news-feed]}   # umbenennen statt neu
+
+  - name: ÖFFENTLICH
+    from: [General]
+    overwrites: {}       # leer = Rechte kommen nur von den Rollen
+    channels:
+      - {name: allgemein, from: [general]}
+      - {name: Öffentlich, type: voice}
+
+  - name: MITGLIEDER
+    overwrites:
+      "@everyone": {deny: [VIEW_CHANNEL]}
+      Mitglied: {allow: [VIEW_CHANNEL]}
+    channels:
+      - {name: mitglieder-chat}
+      # Sprachkanal: Gaeste sehen ihn, duerfen aber nicht beitreten.
+      # Mitglieder duerfen beitreten und Gaeste hineinziehen.
+      - name: Spieltisch
+        type: voice
+        overwrites:
+          "@everyone": {allow: [VIEW_CHANNEL], deny: [CONNECT]}
+          Mitglied: {allow: [VIEW_CHANNEL, CONNECT, MOVE_MEMBERS]}
+
+# Diese Kanaele werden geloescht. Am besten per ID.
+delete_channels: []
+
+# Server-Einstellungen. Werte siehe Discord-API "Modify Guild".
+guild:
+  verification_level: 1             # bestaetigte E-Mail noetig
+  explicit_content_filter: 2        # Inhalte aller Mitglieder pruefen
+  default_message_notifications: 1  # nur bei Erwaehnung
